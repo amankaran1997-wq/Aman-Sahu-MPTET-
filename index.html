@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b55">
+<title>Aman Sahu MPTET</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243a}
+header{background:linear-gradient(135deg,#102b55,#1766a8);color:white;padding:25px 17px;text-align:center}
+header h1{margin:5px;font-size:26px}
+header p{font-size:14px;margin:8px 0}
+.logo{font-size:35px}
+.container{padding:15px;max-width:800px;margin:auto}
+.search{width:100%;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+h2{font-size:20px;margin-top:22px}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cat{background:white;border-radius:12px;padding:18px 10px;text-align:center;font-weight:bold;box-shadow:0 2px 8px #0001;cursor:pointer}
+.cat:active{background:#dceaff}
+.post{background:white;margin:12px 0;padding:16px;border-radius:12px;box-shadow:0 2px 8px #0001}
+.post h3{margin:0 0 10px;font-size:17px}
+.post a{color:#135ca5;text-decoration:none}
+.meta{font-size:12px;color:#777;margin-bottom:8px}
+.btn{display:inline-block;background:#125ca3;color:white!important;padding:10px 15px;border-radius:8px;margin-top:8px}
+footer{text-align:center;padding:25px;color:#777;font-size:13px}
+#status{color:#777;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">👑</div>
+<h1>AMAN SAHU MPTET</h1>
+<p>मध्य प्रदेश प्राथमिक शिक्षक पात्रता एवं चयन परीक्षा</p>
+<p>आपकी सफलता, हमारा संकल्प</p>
+</header>
+
+<div class="container">
+<input id="search" class="search" placeholder="🔍 स्टडी मटेरियल खोजें...">
+
+<h2>📚 विषय चुनें</h2>
+<div class="categories">
+<div class="cat" onclick="filterPosts('बाल विकास')">🧠 बाल विकास (CDP)</div>
+<div class="cat" onclick="filterPosts('हिंदी')">📖 हिंदी</div>
+<div class="cat" onclick="filterPosts('गणित')">➗ गणित</div>
+<div class="cat" onclick="filterPosts('EVS')">🌱 पर्यावरण (EVS)</div>
+<div class="cat" onclick="filterPosts('अंग्रेजी')">🔤 अंग्रेजी</div>
+<div class="cat" onclick="filterPosts('')">📚 सभी नोट्स</div>
+</div>
+
+<h2>📝 नवीनतम स्टडी मटेरियल</h2>
+<p id="status">स्टडी मटेरियल लोड हो रहा है...</p>
+<div id="posts"></div>
+</div>
+
+<footer>
+© 2026 Aman Sahu MPTET<br>
+शिक्षा • अभ्यास • सफलता
+</footer>
+
+<script>
+let allPosts=[];
+
+function showPosts(items){
+const box=document.getElementById('posts');
+box.innerHTML='';
+if(!items.length){
+box.innerHTML='<p>कोई पोस्ट नहीं मिली।</p>';
+return;
+}
+items.forEach(p=>{
+let d=document.createElement('div');
+d.className='post';
+let h=document.createElement('h3');
+h.textContent=p.title;
+let meta=document.createElement('div');
+meta.className='meta';
+meta.textContent=p.date;
+let a=document.createElement('a');
+a.href=p.url;
+a.target='_blank';
+a.rel='noopener';
+a.className='btn';
+a.textContent='पूरा नोट्स पढ़ें';
+d.append(h,meta,a);
+box.appendChild(d);
+});
+}
+
+function filterPosts(term){
+document.getElementById('search').value=term;
+showPosts(allPosts.filter(p=>(p.title+' '+p.category).toLowerCase().includes(term.toLowerCase())));
+}
+
+document.getElementById('search').addEventListener('input',e=>{
+let q=e.target.value.toLowerCase();
+showPosts(allPosts.filter(p=>(p.title+' '+p.category).toLowerCase().includes(q)));
+});
+
+function loadPosts(){
+let s=document.createElement('script');
+s.src='https://amansahumptet.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=50&callback=bloggerFeed';
+s.onerror=()=>document.getElementById('status').textContent='पोस्ट लोड नहीं हो पाईं। वेबसाइट पर जाकर नोट्स पढ़ें।';
+document.body.appendChild(s);
+}
+
+function bloggerFeed(data){
+let entries=data.feed.entry||[];
+allPosts=entries.map(e=>{
+let links=e.link||[];
+let link=links.find(x=>x.rel==='alternate');
+let cats=(e.category||[]).map(c=>c.term).join(' ');
+return {
+title:e.title.$t,
+url:link?link.href:'#',
+date:e.published.$t.substring(0,10),
+category:cats
+};
+});
+document.getElementById('status').textContent=allPosts.length+' पोस्ट उपलब्ध';
+showPosts(allPosts);
+}
+loadPosts();
+</script>
+</body>
+</html>
